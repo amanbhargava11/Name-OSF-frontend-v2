@@ -12,32 +12,44 @@ const Contact: React.FC = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const response = await fetch('/api/public/contact', {
+  e.preventDefault();
+
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/public/contact`,
+      {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
-          message: `Service: ${formData.service}\n\n${formData.message}`
-        })
-      });
-      
-      if (response.ok) {
-        setIsSubmitted(true);
-        setFormData({ name: '', email: '', service: 'Select a Service', message: '' });
-      } else {
-        throw new Error('Failed to submit');
+          service: formData.service,
+          message: formData.message,
+        }),
       }
-    } catch (error) {
-      console.error('Contact form error:', error);
-      // Still show success to user for better UX
-      setIsSubmitted(true);
-      setFormData({ name: '', email: '', service: 'Select a Service', message: '' });
-    }
-  };
+    );
 
+    const data = await response.json();
+    console.log('CONTACT API RESPONSE:', data);
+
+    if (!response.ok) {
+      throw new Error(data?.message || 'Failed to submit');
+    }
+
+    setIsSubmitted(true);
+    setFormData({
+      name: '',
+      email: '',
+      service: 'Select a Service',
+      message: '',
+    });
+  } catch (error) {
+    console.error('Contact form error:', error);
+    alert('Something went wrong. Please try again.');
+  }
+};
   return (
     <div className="bg-slate-950 pt-48 pb-24 px-6 min-h-screen">
       <div className="max-w-7xl mx-auto">
